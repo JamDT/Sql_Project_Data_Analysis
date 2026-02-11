@@ -22,3 +22,10 @@ SELECT
         else 'Hybrid'
     end as work_arrangement
     count(company_id) as company_count distinct
+
+    SELECT
+    job_title,
+    job_location
+from
+    job_postings_fact
+
