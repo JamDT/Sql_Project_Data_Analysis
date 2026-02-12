@@ -1,0 +1,72 @@
+/*
+What are the most optimal skills for a data analyst
+*/
+with skills_demand as (
+select 
+skills_job_dim.skill_id,
+ skills_dim.skills,   
+count (skills_job_dim.job_id) as demand_count
+from 
+    job_postings_fact
+inner join 
+    skills_job_dim on job_postings_fact.job_id=skills_job_dim.job_id 
+inner join 
+    skills_dim on skills_job_dim.skill_id = skills_dim.skill_id
+WHERE
+ job_title_short IN ('Data Analyst', 'Business Data Analyst')
+    AND salary_year_avg IS NOT NULL
+    
+group by skills_job_dim.skill_id,
+skills_dim.skills
+
+),
+ average_salary as (
+select 
+    skills_job_dim.skill_id,
+    skills,
+    round(avg(salary_year_avg), 0) as avg_salary
+from 
+    job_postings_fact
+    inner join skills_job_dim on job_postings_fact.job_id=skills_job_dim.job_id 
+    inner join skills_dim on skills_job_dim.skill_id = skills_dim.skill_id
+WHERE 
+    job_title_short IN ('Data Analyst', 'Business Data Analyst')
+    AND salary_year_avg IS NOT NULL
+group by 
+    skills_job_dim.skill_id,
+    skills_dim.skills
+)
+
+select
+skills_demand.skill_id,
+skills_demand.skills,
+demand_count,
+avg_salary
+from skills_demand
+inner join average_salary on skills_demand.skill_id = average_salary.skill_id
+order BY
+ demand_count DESC,
+ avg_salary DESC
+ limit 25
+
+-- rewriting this query more effectively
+
+select
+skills_dim.skill_id,
+skills_dim.skills, 
+count (skills_job_dim.job_id) as demand_count,
+round(avg(salary_year_avg), 0) as avg_salary
+from
+    job_postings_fact
+inner join skills_job_dim on job_postings_fact.job_id=skills_job_dim.job_id
+inner join skills_dim on skills_job_dim.skill_id = skills_dim.skill_id
+WHERE
+ job_title_short IN ('Data Analyst', 'Business Data Analyst')
+    AND salary_year_avg IS NOT NULL
+    and job_location in ('Anywhere','Atlanta, GA')
+group by
+skills_dim.skill_id
+order by
+demand_count desc,
+avg_salary desc
+limit 25
